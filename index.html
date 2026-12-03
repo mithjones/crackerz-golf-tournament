@@ -195,6 +195,31 @@ table.fx{border-collapse:collapse;width:100%}
   .filter-bar .f-field select{min-width:0;width:100%}
   .filter-count{margin-left:0;width:100%;text-align:center}
 }
+.ctrl-bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;background:var(--bg);border:2px solid var(--border);border-radius:var(--r);padding:12px 14px}
+.ctrl-bar .f-field select{min-width:150px}
+.ctrl-hint{font-size:12px;color:var(--text3);line-height:1.5;max-width:340px}
+.sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sec-hd h3{margin-bottom:0}
+.tag{font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.8px;padding:3px 9px;border-radius:20px}
+.tag.pri{background:var(--navy);color:#fff}
+.tag.sec{background:var(--bg2);color:var(--text3)}
+.cnt{font-family:var(--fm);font-size:12px;font-weight:700;color:var(--text2);background:var(--bg2);border:1.5px solid var(--border2);border-radius:20px;padding:2px 10px}
+.fx thead th.l{text-align:left;padding-left:14px;min-width:150px}
+.fx thead th.pl{min-width:86px;text-align:center}
+.fx td.rd{font-family:var(--fb);font-weight:700;color:var(--navy);white-space:nowrap;padding-left:14px}
+.fx td.rd small{display:block;font-family:var(--fm);font-weight:400;color:var(--text3);font-size:11px;margin-top:1px}
+.fx tbody td{text-align:center}
+.fx td.actcell{white-space:nowrap;display:flex;gap:5px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.fx td.actcell .inline-sel{min-width:104px;padding:5px 8px;font-size:12px}
+.pin{display:inline-block;width:68px;padding:4px 0;border-radius:20px;font-size:10px;font-weight:700;font-family:var(--fm)}
+.pin.play{background:var(--green-bg);color:var(--green);border:1.5px solid #9ed4b4}
+.pin.bye{background:var(--amber-bg);color:var(--amber);border:1.5px solid #f3d488}
+.pin.na{background:var(--bg2);color:var(--text3);border:1.5px solid var(--border)}
+.pin.clash{background:var(--red-bg);color:var(--red);border:1.5px solid #e6a89f}
+.pin.free{background:#E8EEF9;color:var(--info);border:1.5px solid #b9cdf0}
+.fx tbody tr.unsched td{opacity:.75}
+.mv.ok{color:var(--green)}
+.mv.warnv{color:var(--amber)}
 .dist-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--rl);padding:16px 18px;margin-bottom:16px}
 .dist-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:12px}
 table.dist{border-collapse:collapse;width:100%;min-width:520px}
@@ -334,52 +359,49 @@ table.rg{border-collapse:collapse;width:100%;min-width:1150px}
     <div class="metric-grid" id="fixture-metrics"></div>
 
     <div class="card">
-      <h3>Season fixture list</h3>
-      <p>Auto-built from the Availability tab. <strong>4 or 5 free</strong> = a comp round scoring 3/2/1/0. <strong>Exactly 3 free</strong> = a non-comp round — still worth playing, just no points. Booking duty is shared out evenly and only ever falls to someone playing that week.</p>
+      <h3>Comp season</h3>
+      <p style="margin-bottom:12px">Pick a target and the app chooses which Sundays to use and who sits out, so rounds played, byes and booking duty come out as even as availability allows. Every other Sunday with 3+ free becomes a social round.</p>
+      <div class="ctrl-bar">
+        <div class="f-field sm">
+          <label>Target comp rounds</label>
+          <select id="schedTarget"></select>
+        </div>
+        <button class="btn primary" id="genBtn" type="button">Generate schedule</button>
+        <span class="ctrl-hint" id="schedHint">Locked rounds are kept and scheduled around.</span>
+      </div>
     </div>
 
     <div id="booking-tally"></div>
 
-    <div class="filter-bar">
-      <div class="f-field sm">
-        <label>Player</label>
-        <select id="fltPlayer"><option value="">Everyone</option></select>
+    <div class="card">
+      <div class="sec-hd"><h3>Comp rounds</h3><span class="tag pri">POINTS COUNT</span></div>
+      <div class="grid-wrap"><table class="fx">
+        <thead id="comp-head"></thead><tbody id="comp-body"></tbody>
+      </table></div>
+      <div class="key">
+        <span><span class="pin play">PLAY</span> Playing</span>
+        <span><span class="pin bye">BYE</span> Free but rotated out</span>
+        <span><span class="pin na">NOT FREE</span> Marked unavailable</span>
+        <span><span class="pin clash">CLASH</span> Scheduled but since went unavailable</span>
       </div>
-      <div class="f-field sm">
-        <label>Round type</label>
-        <select id="fltType">
-          <option value="">All types</option>
-          <option value="comp">Comp only</option>
-          <option value="noncomp">Non-comp only</option>
-          <option value="playable">Comp + non-comp</option>
-          <option value="none">No round</option>
-          <option value="locked">Locked only</option>
-        </select>
-      </div>
-      <div class="f-field sm">
-        <label>Booked by</label>
-        <select id="fltBooker"><option value="">Anyone</option></select>
-      </div>
-      <div class="f-field sm">
-        <label>Involvement</label>
-        <select id="fltRole">
-          <option value="playing">Playing</option>
-          <option value="bye">On bye</option>
-          <option value="either">Playing or bye</option>
-        </select>
-      </div>
-      <button class="btn sm" id="fltClear" type="button">Clear</button>
-      <span class="filter-count" id="fltCount"></span>
     </div>
 
-    <div class="grid-wrap" style="overflow-x:visible">
-      <table class="fx">
-        <thead><tr><th>Date</th><th>Status</th><th>Playing</th><th style="min-width:150px">Location</th><th style="min-width:150px">Booked by</th></tr></thead>
-        <tbody id="fixture-body"></tbody>
-      </table>
+    <div class="card">
+      <div class="sec-hd"><h3>Social rounds</h3><span class="tag sec">NO POINTS</span><span class="cnt" id="noncomp-count">0</span></div>
+      <div class="grid-wrap"><table class="fx">
+        <thead id="noncomp-head"></thead><tbody id="noncomp-body"></tbody>
+      </table></div>
     </div>
 
-    <div class="note">Anything you set yourself on a row stays put and is counted in the booking tally above; everything else rebalances automatically as availability changes.</div>
+    <div class="card">
+      <details>
+        <summary>Unscheduled Sundays (<span id="unsched-count">0</span>)</summary>
+        <div class="grid-wrap" style="margin-top:10px"><table class="fx">
+          <thead id="unsched-head"></thead><tbody id="unsched-body"></tbody>
+        </table></div>
+        <div class="note">Add any of these as a comp or social round if plans change.</div>
+      </details>
+    </div>
   </div>
 
   <!-- ============ WINS & LOSSES PANEL ============ -->
@@ -473,16 +495,15 @@ table.rg{border-collapse:collapse;width:100%;min-width:1150px}
 /* ===== version ===== */
 // Bump this every time the file changes so you can confirm at a glance
 // which build is actually live after deploying.
-const APP_VERSION = 'v2026.09.13-f';
-const APP_BUILT   = '13 September 2026';
+const APP_VERSION = 'v2026.12.03-a';
+const APP_BUILT   = '3 December 2026';
 document.getElementById('verPill').textContent = APP_VERSION;
 document.getElementById('verPillLogin').textContent = APP_VERSION;
 document.getElementById('verBig').textContent = APP_VERSION;
-document.getElementById('verBuilt').textContent = 'Built ' + APP_BUILT + ' — adds lockable fixtures with conflict detection, season stats including non-comp rounds, and fixture filters.';
+document.getElementById('verBuilt').textContent = 'Built ' + APP_BUILT + ' — adds the comp season scheduler with even distribution, manual round editing, and social rounds.';
 document.title = 'Crackerz Golf Tournament ' + APP_VERSION;
 
 const players = ["Harin Wijenayake","Sid Shekar","Mithila Wakista","Sumeet Balgovind","Janik Soysa"];
-const courses = ["Churchill","Tirhatuan","Morack","Freeway","Yarra Bend","Waterford Valley","Yarrambat","Yarra Valley","Kingston"];
 const SEASON_SPLIT = new Date(2027,0,4); // Round 1 / Round 2 divide — first Sunday of Jan
 
 function toast(msg, ms){
@@ -506,7 +527,14 @@ function getSundays(startAnchor, endDate){
   while(d<=endDate){ out.push(new Date(d)); d.setDate(d.getDate()+7); }
   return out;
 }
-const sundays = getSundays(new Date(2026,8,11), new Date(2027,2,30));
+// Season ends 28 Mar 2027. The grid starts from the upcoming Sunday rather
+// than the original September anchor, so past dates don't clutter the board.
+const SEASON_END = new Date(2027,2,30);
+function seasonStart(){
+  const t = new Date(); t.setHours(0,0,0,0);
+  return t < new Date(2026,8,11) ? new Date(2026,8,11) : t;
+}
+const sundays = getSundays(seasonStart(), SEASON_END);
 const monthFmt = new Intl.DateTimeFormat('en-AU',{month:'short'});
 const dayFmt = new Intl.DateTimeFormat('en-AU',{day:'2-digit',month:'2-digit'});
 const fullFmt = new Intl.DateTimeFormat('en-AU',{day:'2-digit',month:'short',year:'numeric'});
@@ -668,6 +696,128 @@ function setFixtureOverride(dateIso, patch){
   persist(); scheduleSync();
 }
 
+/* ===== comp season scheduler =====
+ * Picks N Sundays for the comp season and decides who sits out, so that
+ * rounds played, byes and booking duty come out as even as availability
+ * allows. A round runs whenever 4+ are free; the 5th sits out as a BYE.
+ * Someone who marked themselves unavailable is NOT FREE, which is their
+ * own doing and is not counted as a bye.
+ */
+function freeOn(dateIso){ return players.filter(p=>getAvailStatus(p,dateIso)==='avail'); }
+
+function combinations(arr,k){
+  const out=[];
+  (function go(start,cur){
+    if(cur.length===k){ out.push(cur.slice()); return; }
+    if(out.length>200000) return;                 // safety valve
+    for(let i=start;i<arr.length;i++){ cur.push(arr[i]); go(i+1,cur); cur.pop(); }
+  })(0,[]);
+  return out;
+}
+
+// Booking duty: each round goes to whoever among that round's PLAYERS has
+// booked fewest so far. Deterministic, and self-levelling.
+function assignBookers(rounds){
+  const count={}; players.forEach(p=>count[p]=0);
+  const bookers = rounds.map(r=>{
+    const b = r.playing.slice().sort((a,c)=>
+      (count[a]-count[c]) || (players.indexOf(a)-players.indexOf(c)))[0];
+    if(b) count[b]++;
+    return b||'';
+  });
+  return {bookers, count};
+}
+
+function spreadOfCounts(obj){
+  const v = players.map(p=>obj[p]||0);
+  return Math.max(...v)-Math.min(...v);
+}
+
+/**
+ * Build the fairest N-round comp season from the available Sundays.
+ * Returns {rounds:[{dateIso, playing[], byePlayer, bookedBy}], stats} or null.
+ */
+function buildCompSchedule(targetRounds){
+  const eligible = sundays
+    .map(d=>({d, iso:localIso(d), free:freeOn(localIso(d))}))
+    .filter(x=>x.free.length>=4);
+  if(eligible.length < targetRounds) return null;
+
+  const combos = combinations(eligible, targetRounds);
+  let best=null;
+
+  for(const combo of combos){
+    // Sundays with all 5 free are the only ones where a bye can be given.
+    const byeSlots = combo.map((x,i)=>x.free.length===5?i:-1).filter(i=>i>=0);
+    // every way of choosing who takes each bye
+    let assignments=[[]];
+    for(let k=0;k<byeSlots.length;k++){
+      const next=[];
+      for(const a of assignments)
+        for(const p of combo[byeSlots[k]].free) next.push(a.concat([p]));
+      assignments=next;
+      if(assignments.length>20000) break;
+    }
+    for(const asg of assignments){
+      const plays={},byes={};
+      players.forEach(p=>{plays[p]=0;byes[p]=0;});
+      const rounds = combo.map((x,i)=>{
+        const k = byeSlots.indexOf(i);
+        const bye = k>=0 ? asg[k] : '';
+        const playing = x.free.filter(p=>p!==bye);
+        playing.forEach(p=>plays[p]++);
+        if(bye) byes[bye]++;
+        return {dateIso:x.iso, date:x.d, playing, byePlayer:bye};
+      });
+      if(rounds.some(r=>r.playing.length!==4)) continue;
+      const {bookers,count} = assignBookers(rounds);
+      const ps=spreadOfCounts(plays), bs=spreadOfCounts(byes), ks=spreadOfCounts(count);
+      const score = ps*100 + bs*10 + ks;
+      if(!best || score<best.score){
+        rounds.forEach((r,i)=>r.bookedBy=bookers[i]);
+        best={score,ps,bs,ks,plays,byes,bookings:count,rounds};
+      }
+      if(score===0) break;
+    }
+    if(best && best.score===0) break;
+  }
+  return best;
+}
+
+// Everything not used by the comp season but with 3+ free becomes a
+// non-comp social round.
+function buildNonComp(compDates){
+  return sundays.map(d=>({d, iso:localIso(d), free:freeOn(localIso(d))}))
+    .filter(x=>!compDates.includes(x.iso) && x.free.length>=3)
+    .map(x=>({dateIso:x.iso, date:x.d, playing:x.free, byePlayer:'', bookedBy:''}));
+}
+
+function generateSchedule(target){
+  const comp = buildCompSchedule(target);
+  if(!comp) return null;
+  const compDates = comp.rounds.map(r=>r.dateIso);
+  const non = buildNonComp(compDates);
+  // Non-comp bookers level out across their own set.
+  const nb = assignBookers(non);
+  non.forEach((r,i)=>r.bookedBy=nb.bookers[i]);
+  return {comp, non};
+}
+
+function saveSchedule(sched){
+  // Clear any previously generated (unlocked) schedule, keep locked rounds.
+  fixtureEntries = fixtureEntries.filter(e=>isLocked(e));
+  const lockedDates = fixtureEntries.map(e=>String(e.date));
+  const add=(r,status)=>{
+    if(lockedDates.includes(r.dateIso)) return;
+    fixtureEntries.push({date:r.dateIso, bookedBy:r.bookedBy||'', ts:Date.now(),
+      locked:false, lockedBy:'', playing:r.playing.join(', '),
+      byePlayer:r.byePlayer||'', status, teeTime:'', note:'', scheduled:true, location:''});
+  };
+  sched.comp.rounds.forEach(r=>add(r,'comp'));
+  sched.non.forEach(r=>add(r,'noncomp'));
+  persist(); scheduleSync();
+}
+
 const ADMIN = 'Mithila Wakista';   // only Mith can unlock a locked fixture
 function isLocked(ovr){ const v = ovr && ovr.locked; return v===true || v==='true' || v==='TRUE' || v===1 || v==='1'; }
 function lockedRoster(ovr){
@@ -685,298 +835,215 @@ function unlockFixture(dateIso){
 }
 
 function fixturesData(){
-  let roundIdx = 0;
-  // Byes rotate to whoever has sat out least, so the fifth spot doesn't
-  // always fall on the same person.
-  const byesSoFar = {};
-  // Booking duty is balanced the same way: each new fixture goes to whoever
-  // among that week's PLAYERS has booked fewest so far. Manual overrides count
-  // toward the tally, so the algorithm compensates for them afterwards.
-  const bookingsSoFar = {};
-  // Also tally how many comp and non-comp rounds each player is scheduled into,
-  // so the whole distribution can be checked at a glance.
-  const compSoFar = {}, nonCompSoFar = {};
-  players.forEach(p=>{ byesSoFar[p]=0; bookingsSoFar[p]=0; compSoFar[p]=0; nonCompSoFar[p]=0; });
+  // The season is now driven by a SAVED schedule, not by "4+ are free".
+  // A Sunday appears as a comp or non-comp round only if the scheduler (or a
+  // manual change) put it there; everything else is simply unscheduled.
+  const byes={},bookings={},compPlays={},nonPlays={};
+  players.forEach(p=>{byes[p]=0;bookings[p]=0;compPlays[p]=0;nonPlays[p]=0;});
 
   const rows = sundays.map(d=>{
     const iso = localIso(d);
-    const availPlayers = players.filter(p=>getAvailStatus(p,iso)==='avail');
-    const n = availPlayers.length;
-    let status, playing, note='', byePlayer='';
+    const ovr = getFixtureOverride(iso);
+    const free = freeOn(iso);
+    const scheduled = !!(ovr && (ovr.scheduled===true||ovr.scheduled==='true'||ovr.scheduled==='TRUE'||isLocked(ovr)));
+    const status = scheduled ? (ovr.status||'comp') : 'none';
+    const playing = scheduled ? lockedRoster(ovr) : free;
+    const byePlayer = scheduled ? (ovr.byePlayer||'') : '';
+    const bookedBy = scheduled ? (ovr.bookedBy||'') : '';
 
-    const ovrEarly = getFixtureOverride(iso);
-    if(isLocked(ovrEarly)){
-      // Locked: use the frozen snapshot, ignore current availability entirely.
-      status    = ovrEarly.status || 'comp';
-      playing   = lockedRoster(ovrEarly);
-      byePlayer = ovrEarly.byePlayer || '';
-      // Anyone locked in who has since marked themselves unavailable.
-      const conflicts = playing.filter(p=>getAvailStatus(p,iso)!=='avail');
-      if(byePlayer) note = byePlayer.split(' ')[0]+' on bye';
-      const location = ovrEarly.location || '';
-      const bookedBy = ovrEarly.bookedBy || '';
-      if(bookedBy) bookingsSoFar[bookedBy] = (bookingsSoFar[bookedBy]||0)+1;
-      if(byePlayer) byesSoFar[byePlayer] = (byesSoFar[byePlayer]||0)+1;
-      playing.forEach(p=>{ if(status==='comp') compSoFar[p]++; else nonCompSoFar[p]++; });
-      roundIdx++;
-      return {date:d, dateIso:iso, status, playing, note, byePlayer, location, bookedBy,
-              locked:true, lockedBy:ovrEarly.lockedBy||'', teeTime:ovrEarly.teeTime||'',
-              fxNote:ovrEarly.note||'', conflicts,
-              roundLabel: d < SEASON_SPLIT ? 'Round 1' : 'Round 2'};
+    if(scheduled){
+      playing.forEach(p=>{ if(status==='comp') compPlays[p]++; else nonPlays[p]++; });
+      if(byePlayer) byes[byePlayer]=(byes[byePlayer]||0)+1;
+      if(bookedBy) bookings[bookedBy]=(bookings[bookedBy]||0)+1;
     }
+    // Anyone on the sheet for this round who has since marked themselves out.
+    const conflicts = scheduled ? playing.filter(p=>getAvailStatus(p,iso)!=='avail') : [];
+    const note = byePlayer ? byePlayer.split(' ')[0]+' on bye' : '';
 
-    if(n>=4){
-      status='comp';
-      if(n>4){
-        // If someone has been manually assigned to book this round, don't hand
-        // them the bye — the booker must be playing, so a bye would silently
-        // discard the choice that was made explicitly.
-        const ovr = getFixtureOverride(iso);
-        const pinnedBooker = (ovr && ovr.bookedBy && availPlayers.includes(ovr.bookedBy)) ? ovr.bookedBy : null;
-        const byeCandidates = availPlayers.filter(p=>p!==pinnedBooker);
-        byePlayer = (byeCandidates.length ? byeCandidates : availPlayers).slice().sort((a,b)=>
-          (byesSoFar[a]-byesSoFar[b]) || (players.indexOf(a)-players.indexOf(b))
-        )[0];
-        byesSoFar[byePlayer]++;
-        playing = availPlayers.filter(p=>p!==byePlayer);
-        note = byePlayer.split(' ')[0]+' on bye';
-      } else {
-        playing = availPlayers.slice();
-      }
-    } else if(n===3){
-      // Three free is still a round — just a social one that doesn't score.
-      status='noncomp';
-      playing = availPlayers.slice();
-    } else {
-      status='none';
-      playing = availPlayers;
-    }
-
-    let location='', bookedBy='';
-    const override = getFixtureOverride(iso);
-    const playable = (status==='comp' || status==='noncomp');
-    if(playable){
-      location = (override && override.location) || courses[roundIdx % courses.length];
-      if(override && override.bookedBy && playing.includes(override.bookedBy)){
-        bookedBy = override.bookedBy;
-      } else {
-        // Fewest bookings so far wins; ties broken by player order.
-        bookedBy = playing.slice().sort((a,b)=>
-          (bookingsSoFar[a]-bookingsSoFar[b]) || (players.indexOf(a)-players.indexOf(b))
-        )[0];
-      }
-      if(bookedBy) bookingsSoFar[bookedBy]++;
-      playing.forEach(p=>{ if(status==='comp') compSoFar[p]++; else nonCompSoFar[p]++; });
-      roundIdx++;
-    }
-
-    const roundLabel = d < SEASON_SPLIT ? 'Round 1' : 'Round 2';
-    return {date:d, dateIso:iso, status, playing, note, byePlayer, location, bookedBy, roundLabel,
-            locked:false, lockedBy:'', teeTime:(override&&override.teeTime)||'',
-            fxNote:(override&&override.note)||'', conflicts:[]};
+    return {date:d, dateIso:iso, status, playing, free, note, byePlayer, bookedBy,
+            scheduled, conflicts,
+            locked:isLocked(ovr), lockedBy:(ovr&&ovr.lockedBy)||'',
+            teeTime:(ovr&&ovr.teeTime)||'', fxNote:(ovr&&ovr.note)||'',
+            roundLabel: d < SEASON_SPLIT ? 'Round 1' : 'Round 2'};
   });
 
-  rows.bookings = bookingsSoFar;
-  rows.byes = byesSoFar;
-  rows.compPlays = compSoFar;
-  rows.nonCompPlays = nonCompSoFar;
+  rows.bookings=bookings; rows.byes=byes;
+  rows.compPlays=compPlays; rows.nonCompPlays=nonPlays;
   return rows;
 }
 
-function fxRowHtml(f){
-  if(f.status==='none' && !f.locked){
-    return `<tr class="short">
-      <td class="fdate">${fullFmt.format(f.date)}</td>
-      <td><span class="status-pill none">No round (${f.playing.length})</span></td>
-      <td>${f.playing.map(p=>`<span class="players-chip">${p}</span>`).join('') || '<span style="color:var(--text3)">No one confirmed yet</span>'}</td>
-      <td>—</td><td>—</td>
-    </tr>`;
-  }
+function pinFor(f,p){
+  if(f.byePlayer===p) return '<span class="pin bye">BYE</span>';
+  if(f.playing.includes(p)) return f.conflicts.includes(p)
+      ? '<span class="pin clash">CLASH</span>' : '<span class="pin play">PLAY</span>';
+  return '<span class="pin na">NOT FREE</span>';
+}
+
+function fxRowHtml(f, idx){
   const isComp = f.status==='comp';
-  const pill = isComp
-    ? '<span class="status-pill ok">Comp</span>'
-    : '<span class="status-pill noncomp">Non-comp</span>';
+  const canEdit = !f.locked;
+  const cells = players.map(p=>`<td>${pinFor(f,p)}</td>`).join('');
 
-  if(f.locked){
-    const conflictWarn = f.conflicts.length
-      ? `<div class="conflict-warn">⚠ ${f.conflicts.map(p=>p.split(' ')[0]).join(', ')} locked in but since marked unavailable</div>`
-      : '';
-    const canUnlock = currentUser === ADMIN;
-    const unlockBtn = canUnlock
-      ? `<button type="button" class="unlock-btn" data-date="${f.dateIso}">Unlock</button>`
-      : `<span class="lock-note">Locked by ${(f.lockedBy||'—').split(' ')[0]}</span>`;
-    return `<tr class="locked-row ${isComp?'':'noncomp-row'}">
-      <td class="fdate">🔒 ${fullFmt.format(f.date)}
-        ${f.teeTime?`<div class="tee">${f.teeTime}</div>`:''}</td>
-      <td>${pill}<span class="lock-badge">LOCKED</span>
-        ${f.note?`<div class="note" style="margin-top:3px">${f.note}</div>`:''}
-        ${f.fxNote?`<div class="fx-note">${f.fxNote}</div>`:''}
-        ${conflictWarn}
-        <div style="margin-top:5px">${unlockBtn}</div></td>
-      <td>${f.playing.map(p=>`<span class="players-chip ${f.conflicts.includes(p)?'conflict':''}">${p}</span>`).join('')}</td>
-      <td class="locked-val">${f.location||'—'}</td>
-      <td class="locked-val">${f.bookedBy||'—'}</td>
-    </tr>`;
-  }
+  // Who may sit out: anyone free that day (only possible when 5 are free).
+  const byeOpts = ['<option value="">— nobody —</option>']
+    .concat(f.free.map(p=>`<option value="${p}" ${p===f.byePlayer?'selected':''}>${p.split(' ')[0]}</option>`)).join('');
+  const bookOpts = f.playing.map(p=>`<option value="${p}" ${p===f.bookedBy?'selected':''}>${p.split(' ')[0]}</option>`).join('');
 
-  const locOpts = courses.map(c=>`<option ${c===f.location?'selected':''}>${c}</option>`).join('');
-  const bookOpts = f.playing.map(p=>`<option ${p===f.bookedBy?'selected':''}>${p}</option>`).join('');
-  const sub = isComp
-    ? (f.note?`<div class="note" style="margin-top:3px">${f.note}</div>`:'')
-    : '<div class="note" style="margin-top:3px">3 playing — social, no points</div>';
-  return `<tr class="${isComp?'':'noncomp-row'}">
-    <td class="fdate">${fullFmt.format(f.date)}</td>
-    <td>${pill}${sub}
-      <div style="margin-top:5px"><button type="button" class="lock-btn" data-date="${f.dateIso}">Lock in</button></div></td>
-    <td>${f.playing.map(p=>`<span class="players-chip">${p}</span>`).join('')}</td>
-    <td><select class="inline-sel loc-sel" data-date="${f.dateIso}">${locOpts}</select></td>
-    <td><select class="inline-sel book-sel" data-date="${f.dateIso}">${bookOpts}</select></td>
+  const lockCell = f.locked
+    ? (currentUser===ADMIN
+        ? `<button type="button" class="unlock-btn" data-date="${f.dateIso}">Unlock</button>`
+        : `<span class="lock-note">Locked by ${(f.lockedBy||'—').split(' ')[0]}</span>`)
+    : `<button type="button" class="lock-btn" data-date="${f.dateIso}">Lock</button>`;
+
+  const clashWarn = f.conflicts.length
+    ? `<div class="conflict-warn">⚠ ${f.conflicts.map(p=>p.split(' ')[0]).join(', ')} scheduled but now unavailable</div>` : '';
+
+  return `<tr class="${f.locked?'locked-row ':''}${isComp?'':'noncomp-row'}">
+    <td class="rd">${f.locked?'🔒 ':''}${isComp?('Round '+idx):'Social'}
+      <small>${fullFmt.format(f.date)}</small>
+      ${clashWarn}</td>
+    ${cells}
+    <td>${canEdit
+      ? `<select class="inline-sel book-sel" data-date="${f.dateIso}">${bookOpts}</select>`
+      : `<span class="locked-val">${(f.bookedBy||'—').split(' ')[0]}</span>`}</td>
+    <td class="actcell">
+      ${canEdit && f.free.length===5 ? `<select class="inline-sel bye-sel" data-date="${f.dateIso}" title="Who sits out">${byeOpts}</select>` : ''}
+      ${canEdit ? `<select class="inline-sel type-sel" data-date="${f.dateIso}">
+          <option value="comp" ${isComp?'selected':''}>Comp</option>
+          <option value="noncomp" ${!isComp?'selected':''}>Non-comp</option>
+          <option value="remove">Remove</option>
+        </select>` : ''}
+      ${lockCell}
+    </td>
   </tr>`;
 }
 
-function getFilters(){
-  return {
-    player: (document.getElementById('fltPlayer')||{}).value || '',
-    type:   (document.getElementById('fltType')||{}).value   || '',
-    booker: (document.getElementById('fltBooker')||{}).value || '',
-    role:   (document.getElementById('fltRole')||{}).value   || 'playing'
-  };
-}
-function fixtureMatches(f, flt){
-  if(flt.type==='comp'     && f.status!=='comp') return false;
-  if(flt.type==='noncomp'  && f.status!=='noncomp') return false;
-  if(flt.type==='none'     && f.status!=='none') return false;
-  if(flt.type==='playable' && f.status==='none') return false;
-  if(flt.type==='locked'   && !f.locked) return false;
-  if(flt.booker && f.bookedBy !== flt.booker) return false;
-  if(flt.player){
-    const isPlaying = f.playing.includes(flt.player);
-    const isBye = f.byePlayer === flt.player;
-    if(flt.role==='playing' && !isPlaying) return false;
-    if(flt.role==='bye'     && !isBye) return false;
-    if(flt.role==='either'  && !isPlaying && !isBye) return false;
-  }
-  return true;
+function unscheduledRowHtml(f){
+  const cells = players.map(p=>
+    `<td>${f.free.includes(p)?'<span class="pin free">FREE</span>':'<span class="pin na">—</span>'}</td>`).join('');
+  const can = f.free.length>=3;
+  return `<tr class="unsched">
+    <td class="rd">${fullFmt.format(f.date)}<small>${f.free.length} free</small></td>
+    ${cells}
+    <td>—</td>
+    <td class="actcell">${can
+      ? `<select class="inline-sel add-sel" data-date="${f.dateIso}">
+           <option value="">Add as…</option>
+           ${f.free.length>=4?'<option value="comp">Comp round</option>':''}
+           <option value="noncomp">Non-comp</option>
+         </select>`
+      : '<span class="lock-note">too few free</span>'}</td>
+  </tr>`;
 }
 
 function renderFixtures(){
   const fx = fixturesData();
-  const comp    = fx.filter(f=>f.status==='comp');
-  const noncomp = fx.filter(f=>f.status==='noncomp');
-  const round1 = fx.filter(f=>f.roundLabel==='Round 1');
-  const round2 = fx.filter(f=>f.roundLabel==='Round 2');
-  const r1c = round1.filter(f=>f.status==='comp').length;
-  const r1n = round1.filter(f=>f.status==='noncomp').length;
-  const r2c = round2.filter(f=>f.status==='comp').length;
-  const r2n = round2.filter(f=>f.status==='noncomp').length;
+  const comp = fx.filter(f=>f.status==='comp');
+  const non  = fx.filter(f=>f.status==='noncomp');
+  const unsched = fx.filter(f=>!f.scheduled);
+  const hasSchedule = comp.length>0 || non.length>0;
 
+  // ---- metrics ----
+  const cp=fx.compPlays, bk=fx.bookings, by=fx.byes;
+  const sp=o=>{const v=players.map(p=>o[p]||0);return Math.max(...v)-Math.min(...v);};
+  const ps=sp(cp), bs=sp(by), ks=sp(bk);
   document.getElementById('fixture-metrics').innerHTML = `
-    <div class="metric"><div class="ml">Comp rounds</div><div class="mv">${comp.length}</div><div class="ms">4+ players free</div></div>
-    <div class="metric"><div class="ml">Non-comp rounds</div><div class="mv">${noncomp.length}</div><div class="ms">3 free — social, no points</div></div>
-    <div class="metric"><div class="ml">Round 1</div><div class="mv">${r1c}<span style="font-size:14px;color:var(--text3)"> +${r1n}</span></div><div class="ms">comp + non-comp, to ${fullFmt.format(round1[round1.length-1].date)}</div></div>
-    <div class="metric"><div class="ml">Round 2</div><div class="mv">${r2c}<span style="font-size:14px;color:var(--text3)"> +${r2n}</span></div><div class="ms">comp + non-comp, from ${fullFmt.format(round2[0].date)}</div></div>
-  `;
+    <div class="metric"><div class="ml">Comp rounds</div><div class="mv">${comp.length}</div><div class="ms">points count</div></div>
+    <div class="metric"><div class="ml">Plays spread</div><div class="mv ${ps<=1?'ok':'warnv'}">${hasSchedule?ps:'—'}</div><div class="ms">0 = perfectly even</div></div>
+    <div class="metric"><div class="ml">Booking spread</div><div class="mv ${ks<=1?'ok':'warnv'}">${hasSchedule?ks:'—'}</div><div class="ms">across comp + social</div></div>
+    <div class="metric"><div class="ml">Next round</div><div class="mv" style="font-size:16px">${comp.length?fullFmt.format(comp[0].date):'—'}</div><div class="ms">${comp.length?'comp':'not scheduled'}</div></div>`;
 
-  // Season distribution — comp rounds, non-comp rounds, byes and booking duty
-  // per player, so uneven allocation is obvious before the season runs away.
-  const bk = fx.bookings||{}, by = fx.byes||{}, cp = fx.compPlays||{}, ncp = fx.nonCompPlays||{};
-  const spreadOf = obj => {
-    const v = players.map(p=>obj[p]||0);
-    return Math.max(...v) - Math.min(...v);
-  };
-  const compSpread = spreadOf(cp), bookSpread = spreadOf(bk), byeSpread = spreadOf(by);
-  const cell = (obj,p,spread) => {
-    const v = obj[p]||0;
-    const lo = Math.min(...players.map(q=>obj[q]||0));
-    const flag = (spread>=2 && (v-lo)>=2) ? ' class="dist-over"' : '';
-    return `<td${flag}>${v}</td>`;
-  };
-  const distRows = [
-    ['Comp rounds', cp, compSpread, 'Rounds that score points'],
-    ['Non-comp rounds', ncp, spreadOf(ncp), '3-player social rounds'],
-    ['Byes', by, byeSpread, 'Sundays sitting out when 5 are free'],
-    ['Booking duty', bk, bookSpread, 'Rounds they organise']
-  ].map(([label,obj,spread,hint])=>
-    `<tr><td class="dist-lbl">${label}<span class="dist-hint">${hint}</span></td>${players.map(p=>cell(obj,p,spread)).join('')}<td class="dist-spread ${spread>=2?'bad':''}">${spread}</td></tr>`
-  ).join('');
-
-  const warnings = [];
-  if(compSpread>=2) warnings.push(`comp rounds vary by ${compSpread}`);
-  if(bookSpread>=2) warnings.push(`booking duty varies by ${bookSpread}`);
-  if(byeSpread>=2)  warnings.push(`byes vary by ${byeSpread}`);
-  const warn = warnings.length
-    ? `<div class="note" style="margin-top:8px;color:var(--amber)">Uneven: ${warnings.join('; ')}. Bookings rebalance automatically — for rounds and byes, the cause is usually differing availability.</div>`
-    : `<div class="note" style="margin-top:8px;color:var(--green)">Evenly distributed — every measure is within 1 across all players.</div>`;
-
+  // ---- distribution ----
+  const cell=(o,p,spread)=>{const v=o[p]||0;const lo=Math.min(...players.map(q=>o[q]||0));
+    return `<td${(spread>=2&&(v-lo)>=2)?' class="dist-over"':''}>${v}</td>`;};
+  const rows=[['Comp rounds',cp,ps],['Social rounds',fx.nonCompPlays,sp(fx.nonCompPlays)],
+              ['Byes',by,bs],['Booking duty',bk,ks]]
+    .map(([l,o,s2])=>`<tr><td class="dist-lbl">${l}</td>${players.map(p=>cell(o,p,s2)).join('')}<td class="dist-spread ${s2>=2?'bad':''}">${s2}</td></tr>`).join('');
+  const verdict = !hasSchedule
+    ? '<div class="note" style="margin-top:8px">No schedule yet — generate one above.</div>'
+    : (ps<=1&&ks<=1
+      ? `<div class="note" style="margin-top:8px;color:var(--green)">Evenly distributed — every measure within 1.</div>`
+      : `<div class="note" style="margin-top:8px;color:var(--amber)">Uneven: comp rounds vary by ${ps}, booking duty by ${ks}. Try a different target, or adjust rounds manually.</div>`);
   document.getElementById('booking-tally').innerHTML = `
-    <div class="dist-card">
-      <div class="dist-title">Season distribution</div>
-      <div style="overflow-x:auto">
-      <table class="dist">
+    <div class="dist-card"><div class="dist-title">Season distribution</div>
+      <div style="overflow-x:auto"><table class="dist">
         <thead><tr><th class="dist-lbl"></th>${players.map(p=>`<th>${p.split(' ')[0]}</th>`).join('')}<th class="dist-spread-h">Spread</th></tr></thead>
-        <tbody>${distRows}</tbody>
-      </table>
-      </div>
-      ${warn}
-    </div>`;
+        <tbody>${rows}</tbody></table></div>${verdict}</div>`;
 
-  // Filters affect ONLY which rows are listed. The distribution table above and
-  // all fixture assignment above stay calculated across the whole season.
-  const flt = getFilters();
-  const isFiltered = !!(flt.player || flt.type || flt.booker);
-  const v1 = round1.filter(f=>fixtureMatches(f,flt));
-  const v2 = round2.filter(f=>fixtureMatches(f,flt));
+  // ---- tables ----
+  const hdr = `<tr><th class="l">Round</th>${players.map(p=>`<th class="pl">${p.split(' ')[0]}</th>`).join('')}<th>Booked by</th><th>Actions</th></tr>`;
+  document.getElementById('comp-head').innerHTML = hdr;
+  document.getElementById('noncomp-head').innerHTML = hdr;
+  document.getElementById('unsched-head').innerHTML = hdr;
 
-  const byLockedFirst = (a,b) => (b.locked?1:0)-(a.locked?1:0);
-  const section = (label, all, vis) => {
-    if(!vis.length) return '';
-    const c = vis.filter(f=>f.status==='comp').length;
-    const n = vis.filter(f=>f.status==='noncomp').length;
-    const shown = isFiltered ? ` — showing ${vis.length} of ${all.length}` : '';
-    const lockedCount = vis.filter(f=>f.locked).length;
-    const lockTxt = lockedCount?` · ${lockedCount} locked`:'';
-    return `<tr class="round-hdr"><td colspan="5">${label} (${c} comp, ${n} non-comp${lockTxt})${shown}</td></tr>${vis.slice().sort(byLockedFirst).map(fxRowHtml).join('')}`;
-  };
+  document.getElementById('comp-body').innerHTML = comp.length
+    ? comp.map((f,i)=>fxRowHtml(f,i+1)).join('')
+    : `<tr class="no-match"><td colspan="${players.length+3}">No comp rounds scheduled yet.</td></tr>`;
+  document.getElementById('noncomp-body').innerHTML = non.length
+    ? non.map((f,i)=>fxRowHtml(f,i+1)).join('')
+    : `<tr class="no-match"><td colspan="${players.length+3}">No social rounds scheduled.</td></tr>`;
+  document.getElementById('unsched-body').innerHTML = unsched.length
+    ? unsched.map(unscheduledRowHtml).join('')
+    : `<tr class="no-match"><td colspan="${players.length+3}">Every remaining Sunday is scheduled.</td></tr>`;
+  document.getElementById('noncomp-count').textContent = non.length;
+  document.getElementById('unsched-count').textContent = unsched.length;
 
-  const body =
-    section(`Round 1 — ${fullFmt.format(round1[0].date)} to ${fullFmt.format(round1[round1.length-1].date)}`, round1, v1) +
-    section(`Round 2 — ${fullFmt.format(round2[0].date)} to ${fullFmt.format(round2[round2.length-1].date)}`, round2, v2);
+  wireFixtureControls();
+  populateFixturePicker(comp.concat(non));
+}
 
-  document.getElementById('fixture-body').innerHTML = body ||
-    '<tr class="no-match"><td colspan="5">No fixtures match these filters.</td></tr>';
-
-  const totalVis = v1.length + v2.length;
-  const countEl = document.getElementById('fltCount');
-  countEl.textContent = isFiltered
-    ? `${totalVis} of ${fx.length} Sundays`
-    : `${fx.length} Sundays`;
-  countEl.classList.toggle('filtered', isFiltered);
-
-  document.querySelectorAll('.lock-btn').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      const f = fixturesData().find(x=>x.dateIso===btn.dataset.date);
-      if(!f) return;
-      if(!confirm(`Lock in ${fullFmt.format(f.date)}?\n\n${f.playing.map(p=>p.split(' ')[0]).join(', ')} at ${f.location}, booked by ${(f.bookedBy||'').split(' ')[0]}.\n\nThis freezes the round. Only ${ADMIN.split(' ')[0]} can unlock it.`)) return;
-      lockFixture(btn.dataset.date, f);
-      toast('Round locked in'); renderFixtures();
-    });
-  });
-  document.querySelectorAll('.unlock-btn').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      if(currentUser !== ADMIN){ toast('Only '+ADMIN.split(' ')[0]+' can unlock a round', 3000); return; }
-      if(!confirm('Unlock this round? It will go back to being calculated from availability.')) return;
-      unlockFixture(btn.dataset.date);
-      toast('Round unlocked'); renderFixtures();
-    });
-  });
-  document.querySelectorAll('.loc-sel').forEach(sel=>{
-    sel.addEventListener('change',()=>{ setFixtureOverride(sel.dataset.date, {location: sel.value}); toast('Location saved'); renderFixtures(); });
-  });
-  document.querySelectorAll('.book-sel').forEach(sel=>{
-    sel.addEventListener('change',()=>{ setFixtureOverride(sel.dataset.date, {bookedBy: sel.value}); toast('Booking saved'); renderFixtures(); });
-  });
-
-  populateFixturePicker(comp.concat(noncomp).sort((a,b)=>a.dateIso<b.dateIso?-1:1));
+function wireFixtureControls(){
+  document.querySelectorAll('.book-sel').forEach(sel=>sel.addEventListener('change',()=>{
+    setFixtureOverride(sel.dataset.date,{bookedBy:sel.value}); toast('Booker updated'); renderFixtures();
+  }));
+  document.querySelectorAll('.bye-sel').forEach(sel=>sel.addEventListener('change',()=>{
+    const iso=sel.dataset.date, bye=sel.value;
+    const playing = freeOn(iso).filter(p=>p!==bye);
+    if(playing.length!==4){ toast('A comp round needs exactly 4 playing', 3000); renderFixtures(); return; }
+    const ovr=getFixtureOverride(iso);
+    const patch={byePlayer:bye, playing:playing.join(', ')};
+    if(ovr && ovr.bookedBy && !playing.includes(ovr.bookedBy)) patch.bookedBy = playing[0];
+    setFixtureOverride(iso,patch); toast('Bye updated'); renderFixtures();
+  }));
+  document.querySelectorAll('.type-sel').forEach(sel=>sel.addEventListener('change',()=>{
+    const iso=sel.dataset.date;
+    if(sel.value==='remove'){
+      if(!confirm('Remove this round from the schedule?')){ renderFixtures(); return; }
+      fixtureEntries = fixtureEntries.filter(e=>String(e.date)!==iso);
+      persist(); scheduleSync(); toast('Round removed'); renderFixtures(); return;
+    }
+    if(sel.value==='comp'){
+      const free=freeOn(iso);
+      if(free.length<4){ toast('Need at least 4 free for a comp round',3000); renderFixtures(); return; }
+      const bye = free.length===5 ? free[0] : '';
+      setFixtureOverride(iso,{status:'comp',byePlayer:bye,playing:free.filter(p=>p!==bye).join(', ')});
+    } else {
+      setFixtureOverride(iso,{status:'noncomp',byePlayer:'',playing:freeOn(iso).join(', ')});
+    }
+    toast('Round type changed'); renderFixtures();
+  }));
+  document.querySelectorAll('.add-sel').forEach(sel=>sel.addEventListener('change',()=>{
+    const iso=sel.dataset.date, free=freeOn(iso);
+    if(!sel.value) return;
+    const isComp = sel.value==='comp';
+    const bye = (isComp && free.length===5) ? free[0] : '';
+    const playing = isComp ? free.filter(p=>p!==bye) : free;
+    setFixtureOverride(iso,{scheduled:true,status:sel.value,byePlayer:bye,
+      playing:playing.join(', '),bookedBy:playing[0]||''});
+    toast('Round added'); renderFixtures();
+  }));
+  document.querySelectorAll('.lock-btn').forEach(b=>b.addEventListener('click',()=>{
+    const f=fixturesData().find(x=>x.dateIso===b.dataset.date); if(!f) return;
+    if(!confirm(`Lock ${fullFmt.format(f.date)}?\n\n${f.playing.map(p=>p.split(' ')[0]).join(', ')}, booked by ${(f.bookedBy||'').split(' ')[0]}.\n\nOnly ${ADMIN.split(' ')[0]} can unlock.`)) return;
+    setFixtureOverride(b.dataset.date,{locked:true,lockedBy:currentUser||''});
+    toast('Round locked'); renderFixtures();
+  }));
+  document.querySelectorAll('.unlock-btn').forEach(b=>b.addEventListener('click',()=>{
+    if(currentUser!==ADMIN){ toast('Only '+ADMIN.split(' ')[0]+' can unlock',3000); return; }
+    if(!confirm('Unlock this round?')) return;
+    setFixtureOverride(b.dataset.date,{locked:false,lockedBy:''});
+    toast('Round unlocked'); renderFixtures();
+  }));
 }
 
 /* ===== results ===== */
@@ -1315,28 +1382,39 @@ document.getElementById('jumpMine').addEventListener('click', ()=>{
   if(own) own.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
 });
 
-/* ===== fixture filters ===== */
-(function initFilters(){
-  const opts = '<option value="">Everyone</option>' + players.map(p=>`<option value="${p}">${p}</option>`).join('');
-  document.getElementById('fltPlayer').innerHTML = opts;
-  document.getElementById('fltBooker').innerHTML =
-    '<option value="">Anyone</option>' + players.map(p=>`<option value="${p}">${p}</option>`).join('');
-  ['fltPlayer','fltType','fltBooker','fltRole'].forEach(id=>{
-    document.getElementById(id).addEventListener('change', renderFixtures);
-  });
-  document.getElementById('fltClear').addEventListener('click', ()=>{
-    document.getElementById('fltPlayer').value='';
-    document.getElementById('fltType').value='';
-    document.getElementById('fltBooker').value='';
-    document.getElementById('fltRole').value='playing';
+/* ===== scheduler controls ===== */
+function refreshTargetOptions(){
+  const sel=document.getElementById('schedTarget');
+  const eligible = sundays.filter(d=>freeOn(localIso(d)).length>=4).length;
+  const prev = sel.value;
+  if(!eligible){ sel.innerHTML='<option value="">no eligible Sundays</option>'; return; }
+  let html='';
+  for(let n=3;n<=eligible;n++) html+=`<option value="${n}">${n} rounds</option>`;
+  sel.innerHTML=html;
+  sel.value = prev && Number(prev)<=eligible ? prev : String(Math.min(5,eligible));
+}
+document.getElementById('genBtn').addEventListener('click', ()=>{
+  const target=Number(document.getElementById('schedTarget').value);
+  if(!target){ toast('No Sundays with 4+ players free'); return; }
+  const locked = fixtureEntries.filter(e=>isLocked(e)).length;
+  if(!confirm(`Generate a ${target}-round comp season?\n\nThis replaces any unlocked rounds.${locked?`\n${locked} locked round(s) will be kept.`:''}`)) return;
+  const hint=document.getElementById('schedHint');
+  hint.textContent='Working…';
+  setTimeout(()=>{
+    const sched=generateSchedule(target);
+    if(!sched){ hint.textContent='Could not build a schedule for that target.'; toast('Not enough eligible Sundays',3000); return; }
+    saveSchedule(sched);
+    const s=sched.comp;
+    hint.textContent=`Built ${s.rounds.length} comp + ${sched.non.length} social rounds — plays spread ${s.ps}, booking spread ${s.ks}.`;
+    toast('Schedule generated');
     renderFixtures();
-  });
-})();
+  },30);
+});
 
 /* ===== render all + tabs ===== */
 function renderAll(){
   renderAvail(); renderSubmitCount();
-  renderFixtures();
+  refreshTargetOptions(); renderFixtures();
   renderResultsMetrics(); renderSeasonStats(); renderResultsGrid();
 }
 document.querySelectorAll('.tab-btn').forEach(btn=>{
