@@ -185,6 +185,24 @@ table.fx{border-collapse:collapse;width:100%}
 .players-chip.conflict{background:var(--red-bg);border-color:#e6a89f;color:var(--red)}
 .fx tbody tr.noncomp-row td{background:#FAFBFE}
 .fx tbody tr.noncomp-row:hover td{background:#F4F7FC}
+.tag.all{background:var(--navy);color:#fff}
+.fx tbody tr.is-comp td{background:#FDECEA}
+.fx tbody tr.is-comp:hover td{background:#FBDDD9}
+.fx tbody tr.is-comp td.rd{color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.fx tbody tr.is-soc:hover td{background:#f7f8fa}
+.fx td.chipcell{text-align:left;padding-left:10px;min-width:200px}
+.chip{display:inline-block;background:var(--bg2);border:1.5px solid var(--border2);border-radius:20px;padding:2px 9px;font-size:11px;font-weight:600;color:var(--text2);margin:1px 2px;font-family:var(--fb)}
+.fx tr.is-comp .chip{background:#fff;border-color:#e6a89f;color:var(--red)}
+.chip.clash{background:var(--red-bg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.typ{display:inline-block;font-family:var(--fm);font-size:10px;font-weight:700;letter-spacing:.6px;padding:3px 9px;border-radius:20px}
+.typ.c{background:var(--red);color:#fff}
+.typ.s{background:var(--bg2);color:var(--text3)}
+.bk{display:inline-block;font-family:var(--fb);font-weight:700;font-size:12px;color:var(--navy);background:#F7ECC9;border:1.5px solid var(--gold);border-radius:20px;padding:3px 10px}
+.sw{width:22px;height:12px;border-radius:3px;display:inline-block;border:1.5px solid;vertical-align:middle}
+.sw.c{background:#FDECEA;border-color:#e6a89f}
+.sw.s{background:#fff;border-color:var(--border2)}
+.key{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--text2);align-items:center}
+.key span{display:flex;align-items:center;gap:6px}
 .filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--surface);border:2px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
 .filter-bar .f-field select{min-width:130px}
 .filter-count{font-family:var(--fm);font-size:12px;font-weight:700;color:var(--text2);background:var(--bg2);border:1.5px solid var(--border2);border-radius:20px;padding:5px 12px;margin-left:auto;white-space:nowrap}
@@ -374,7 +392,19 @@ table.rg{border-collapse:collapse;width:100%;min-width:1150px}
     <div id="booking-tally"></div>
 
     <div class="card">
-      <div class="sec-hd"><h3>Comp rounds</h3><span class="tag pri">POINTS COUNT</span></div>
+      <div class="sec-hd"><h3>Full season</h3><span class="tag all">ALL ROUNDS</span><span class="cnt" id="all-count">0</span></div>
+      <p style="margin-bottom:12px;font-size:13px;color:var(--text2)">Everything in date order. <strong style="color:var(--red)">Comp rounds are shaded red.</strong></p>
+      <div class="grid-wrap"><table class="fx">
+        <thead id="all-head"></thead><tbody id="all-body"></tbody>
+      </table></div>
+      <div class="key">
+        <span><i class="sw c"></i> Comp round — scores points</span>
+        <span><i class="sw s"></i> Social round — no points</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hd"><h3>Comp rounds</h3><span class="tag pri">POINTS COUNT</span><span class="cnt" id="comp-count">0</span></div>
       <div class="grid-wrap"><table class="fx">
         <thead id="comp-head"></thead><tbody id="comp-body"></tbody>
       </table></div>
@@ -495,12 +525,12 @@ table.rg{border-collapse:collapse;width:100%;min-width:1150px}
 /* ===== version ===== */
 // Bump this every time the file changes so you can confirm at a glance
 // which build is actually live after deploying.
-const APP_VERSION = 'v2026.12.03-a';
+const APP_VERSION = 'v2026.12.03-b';
 const APP_BUILT   = '3 December 2026';
 document.getElementById('verPill').textContent = APP_VERSION;
 document.getElementById('verPillLogin').textContent = APP_VERSION;
 document.getElementById('verBig').textContent = APP_VERSION;
-document.getElementById('verBuilt').textContent = 'Built ' + APP_BUILT + ' — adds the comp season scheduler with even distribution, manual round editing, and social rounds.';
+document.getElementById('verBuilt').textContent = 'Built ' + APP_BUILT + ' — adds a full-season view with comp rounds shaded red, above the comp and social sections.';
 document.title = 'Crackerz Golf Tournament ' + APP_VERSION;
 
 const players = ["Harin Wijenayake","Sid Shekar","Mithila Wakista","Sumeet Balgovind","Janik Soysa"];
@@ -879,6 +909,23 @@ function pinFor(f,p){
   return '<span class="pin na">NOT FREE</span>';
 }
 
+// Row for the "Full season" table: every scheduled round in date order,
+// comp rounds shaded red so they stand out against the social ones.
+function allRowHtml(f, compIdx){
+  const isComp = f.status==='comp';
+  const chips = f.playing.map(p=>
+    `<span class="chip ${f.conflicts.includes(p)?'clash':''}">${p.split(' ')[0]}</span>`).join('');
+  const byeCell = f.byePlayer ? `<span class="pin bye">${f.byePlayer.split(' ')[0]}</span>` : '—';
+  return `<tr class="${isComp?'is-comp':'is-soc'}">
+    <td class="rd">${f.locked?'🔒 ':''}${fullFmt.format(f.date)}
+      <small>${isComp?('Comp round '+compIdx):'Social'}</small></td>
+    <td><span class="typ ${isComp?'c':'s'}">${isComp?'COMP':'SOCIAL'}</span></td>
+    <td class="chipcell">${chips}</td>
+    <td>${byeCell}</td>
+    <td>${f.bookedBy ? `<span class="bk">${f.bookedBy.split(' ')[0]}</span>` : '—'}</td>
+  </tr>`;
+}
+
 function fxRowHtml(f, idx){
   const isComp = f.status==='comp';
   const canEdit = !f.locked;
@@ -971,16 +1018,30 @@ function renderFixtures(){
         <tbody>${rows}</tbody></table></div>${verdict}</div>`;
 
   // ---- tables ----
+  // ---- Full season: every scheduled round, date order, comp shaded red ----
+  const allRounds = fx.filter(f=>f.scheduled)
+    .slice().sort((a,b)=> a.dateIso < b.dateIso ? -1 : 1);
+  document.getElementById('all-head').innerHTML =
+    '<tr><th class="l">Date</th><th>Type</th><th class="l" style="min-width:200px">Playing</th><th>Bye</th><th>Booked by</th></tr>';
+  let ci = 0;
+  document.getElementById('all-body').innerHTML = allRounds.length
+    ? allRounds.map(f=>allRowHtml(f, f.status==='comp' ? ++ci : 0)).join('')
+    : '<tr class="no-match"><td colspan="5">Nothing scheduled yet — generate a schedule above.</td></tr>';
+  document.getElementById('all-count').textContent = allRounds.length;
+  document.getElementById('comp-count').textContent = comp.length;
+
   const hdr = `<tr><th class="l">Round</th>${players.map(p=>`<th class="pl">${p.split(' ')[0]}</th>`).join('')}<th>Booked by</th><th>Actions</th></tr>`;
   document.getElementById('comp-head').innerHTML = hdr;
   document.getElementById('noncomp-head').innerHTML = hdr;
   document.getElementById('unsched-head').innerHTML = hdr;
 
-  document.getElementById('comp-body').innerHTML = comp.length
-    ? comp.map((f,i)=>fxRowHtml(f,i+1)).join('')
+  const compSorted = comp.slice().sort((a,b)=> a.dateIso < b.dateIso ? -1 : 1);
+  const nonSorted  = non.slice().sort((a,b)=> a.dateIso < b.dateIso ? -1 : 1);
+  document.getElementById('comp-body').innerHTML = compSorted.length
+    ? compSorted.map((f,i)=>fxRowHtml(f,i+1)).join('')
     : `<tr class="no-match"><td colspan="${players.length+3}">No comp rounds scheduled yet.</td></tr>`;
-  document.getElementById('noncomp-body').innerHTML = non.length
-    ? non.map((f,i)=>fxRowHtml(f,i+1)).join('')
+  document.getElementById('noncomp-body').innerHTML = nonSorted.length
+    ? nonSorted.map((f,i)=>fxRowHtml(f,i+1)).join('')
     : `<tr class="no-match"><td colspan="${players.length+3}">No social rounds scheduled.</td></tr>`;
   document.getElementById('unsched-body').innerHTML = unsched.length
     ? unsched.map(unscheduledRowHtml).join('')
